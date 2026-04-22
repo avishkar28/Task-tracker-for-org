@@ -1,0 +1,35 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id          Int     @id @default(autoincrement())
+  vendorName  String
+  description String
+  deadline    DateTime
+  priority    String
+  status      String  @default("pending")
+  createdAt   DateTime @default(now())
+  tasks       Task[]
+}
+
+model Task {
+  id           Int     @id @default(autoincrement())
+  orderId      Int
+  order        Order   @relation(fields: [orderId], references: [id])
+  taskName     String
+  assignedDate DateTime
+  dueDate      DateTime
+  status       String  @default("pending")
+  updatedAt    DateTime @updatedAt
+}
