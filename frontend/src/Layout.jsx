@@ -6,10 +6,10 @@ function Layout() {
   const location = useLocation()
 
   const navItems = [
-    { label: 'Dashboard', path: '/' },
-    { label: 'Orders', path: '/orders' },
-    { label: 'Tasks', path: '/tasks' },
-    { label: 'Logs', path: '/logs' },
+    { label: 'Dashboard', path: '/', icon: '≡' },
+    { label: 'Orders', path: '/orders', icon: '▦' },
+    { label: 'Tasks', path: '/tasks', icon: '☐' },
+    { label: 'Logs', path: '/logs', icon: '≫' },
   ]
 
   const getPageTitle = () => {
@@ -37,7 +37,7 @@ function Layout() {
       <aside className="sidebar">
         <div className="sidebar-header">
           <div className="logo-container">
-            <div className="logo-icon">FM</div>
+            <div className="logo-icon">N</div>
             <h2>Freelance</h2>
           </div>
         </div>
@@ -49,6 +49,7 @@ function Layout() {
               to={item.path}
               className={`nav-item ${isActive(item.path) ? 'active' : ''}`}
             >
+              <span className="nav-icon">{item.icon}</span>
               <span className="nav-label">{item.label}</span>
             </Link>
           ))}

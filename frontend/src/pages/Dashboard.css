@@ -107,6 +107,19 @@
   font-family: 'Courier New', 'Courier Prime', 'JetBrains Mono', monospace;
 }
 
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-toggle {
+  font-size: 18px;
+  color: #666666;
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+
 .empty-state {
   display: flex;
   flex-direction: column;

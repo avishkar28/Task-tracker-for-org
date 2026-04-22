@@ -74,7 +74,7 @@ function CreateOrder() {
       <div className="form-container">
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="vendorName">Vendor Name *</label>
+            <label htmlFor="vendorName">VENDOR NAME</label>
             <input
               type="text"
               id="vendorName"
@@ -87,7 +87,7 @@ function CreateOrder() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="description">Description *</label>
+            <label htmlFor="description">DESCRIPTION</label>
             <textarea
               id="description"
               name="description"
@@ -99,7 +99,7 @@ function CreateOrder() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="deadline">Deadline *</label>
+            <label htmlFor="deadline">DEADLINE</label>
             <input
               type="datetime-local"
               id="deadline"
@@ -111,7 +111,7 @@ function CreateOrder() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="priority">Priority *</label>
+            <label htmlFor="priority">PRIORITY</label>
             <select
               id="priority"
               name="priority"

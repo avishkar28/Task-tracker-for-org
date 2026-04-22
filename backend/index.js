@@ -98,7 +98,7 @@ app.get("/tasks", async (_req, res) => {
         },
       },
       orderBy: {
-        createdAt: "desc",
+        updatedAt: "desc",
       },
     });
 

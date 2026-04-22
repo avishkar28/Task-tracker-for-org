@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import axios from 'axios'
 import { API_URL } from '../config'
+import { filterUpcomingTasks } from '../utils/taskFilters'
 import './Dashboard.css'
 
 function Dashboard() {
   const [todayTasks, setTodayTasks] = useState([])
+  const [upcomingTasks, setUpcomingTasks] = useState([])
   const [allOrders, setAllOrders] = useState([])
+  const [upcomingExpanded, setUpcomingExpanded] = useState(true)
   const [stats, setStats] = useState({
     totalOrders: 0,
     pendingTasks: 0,
@@ -23,12 +26,12 @@ function Dashboard() {
     try {
       setLoading(true)
 
-      // Fetch all orders and tasks
+      // Fetch all orders (which includes tasks)
       const ordersResponse = await axios.get(`${API_URL}/orders`)
       const orders = ordersResponse.data || []
       setAllOrders(orders)
 
-      // Fetch today's tasks
+      // Fetch today's tasks and overdue tasks
       const tasksResponse = await axios.get(`${API_URL}/tasks/today`)
       const { today: todaysList = [], overdue: overdueList = [] } = tasksResponse.data || {}
 
@@ -36,7 +39,7 @@ function Dashboard() {
       const allTodayTasks = [...(todaysList || []), ...(overdueList || [])]
 
       // Enrich tasks with order information
-      const enrichedTasks = allTodayTasks.map(task => {
+      const enrichedTodayTasks = allTodayTasks.map(task => {
         const order = orders.find(o => o.id === task.orderId)
         return {
           ...task,
@@ -44,7 +47,29 @@ function Dashboard() {
         }
       })
 
-      setTodayTasks(enrichedTasks)
+      setTodayTasks(enrichedTodayTasks)
+
+      // Fetch all tasks from orders to filter upcoming ones
+      const allTasks = []
+      orders.forEach(order => {
+        if (order.tasks && Array.isArray(order.tasks)) {
+          order.tasks.forEach(task => {
+            allTasks.push({
+              ...task,
+              orderName: order.vendorName
+            })
+          })
+        }
+      })
+      
+      // Get IDs of today's tasks to exclude from upcoming
+      const todayTaskIds = allTodayTasks.map(t => t.id)
+      
+      // Filter for upcoming tasks using the utility function
+      const upcomingTasksList = filterUpcomingTasks(allTasks, todayTaskIds)
+      
+      // Enrich upcoming tasks with order information (already have orderName from above)
+      setUpcomingTasks(upcomingTasksList)
 
       // Calculate stats from all orders
       let pendingCount = 0
@@ -157,7 +182,7 @@ function Dashboard() {
       {/* Top Stat Cards */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-icon">📋</div>
+          <div className="stat-icon">≡</div>
           <div className="stat-content">
             <p className="stat-label">Total Orders</p>
             <h3 className="stat-value">{stats.totalOrders}</h3>
@@ -165,7 +190,7 @@ function Dashboard() {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">⏳</div>
+          <div className="stat-icon">⧖</div>
           <div className="stat-content">
             <p className="stat-label">Pending Tasks</p>
             <h3 className="stat-value">{stats.pendingTasks}</h3>
@@ -173,7 +198,7 @@ function Dashboard() {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">✅</div>
+          <div className="stat-icon">✓</div>
           <div className="stat-content">
             <p className="stat-label">Completed Today</p>
             <h3 className="stat-value">{stats.completedToday}</h3>
@@ -224,6 +249,73 @@ function Dashboard() {
               )
             })}
           </div>
+        )}
+      </div>
+
+      {/* Upcoming Tasks Section */}
+      <div className="tasks-section">
+        <div className="section-header">
+          <h2 className="section-title">UPCOMING TASKS</h2>
+          <button
+            className="section-toggle"
+            onClick={() => setUpcomingExpanded(!upcomingExpanded)}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '18px',
+              padding: '0',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            {upcomingExpanded ? '▼' : '▶'}
+          </button>
+        </div>
+
+        {upcomingExpanded && (
+          <>
+            {upcomingTasks.length === 0 ? (
+              <div className="empty-state">
+                <p>No upcoming tasks</p>
+              </div>
+            ) : (
+              <div className="tasks-grid">
+                {upcomingTasks.map((task) => {
+                  const urgency = getUrgencyLevel(task.dueDate)
+                  const timeInfo = getTimeUntilDue(task.dueDate)
+                  return (
+                    <div key={task.id} className="task-row">
+                      <div className="task-checkbox">
+                        <input
+                          type="checkbox"
+                          disabled={task.status === 'completed'}
+                          defaultChecked={task.status === 'completed'}
+                        />
+                      </div>
+                      <div className="task-info">
+                        <p className="task-vendor">{task.orderName}</p>
+                        <p className="task-desc">{task.taskName}</p>
+                      </div>
+                      <span className="urgency-badge" style={{ backgroundColor: urgency.color }}>
+                        {urgency.label}
+                      </span>
+                      <span className="task-date">{timeInfo.text}</span>
+                      {task.status !== 'completed' && (
+                        <button
+                          className="task-complete-btn"
+                          onClick={() => updateTaskStatus(task.id, 'completed')}
+                          disabled={updatingTaskId === task.id}
+                        >
+                          {updatingTaskId === task.id ? 'Marking...' : 'Mark Done'}
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

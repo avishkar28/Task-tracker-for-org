@@ -156,15 +156,18 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: var(--spacing-sm);
-  padding: 10px 16px;
+  padding: 12px 20px;
   border: none;
   border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 800;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
   text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-family: 'Courier New', 'Courier Prime', 'JetBrains Mono', monospace;
 }
 
 .btn:disabled {
@@ -174,17 +177,12 @@ a:hover {
 
 /* Primary Button */
 .btn-primary {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  background: #1e5ba8;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-}
-
-.btn-primary:active:not(:disabled) {
-  transform: translateY(0);
+  background: #164683;
 }
 
 /* Success Button */
@@ -291,38 +289,39 @@ a:hover {
 }
 
 .form-group label {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 800;
   color: var(--color-text-primary);
   text-transform: uppercase;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.5px;
+  font-family: 'Courier New', 'Courier Prime', 'JetBrains Mono', monospace;
 }
 
 .form-group input,
 .form-group textarea,
 .form-group select {
   padding: var(--spacing-lg);
-  border: 1px solid var(--color-border);
+  border: 2px solid #333;
   border-radius: var(--radius-md);
   font-size: var(--font-size-base);
-  font-family: inherit;
+  font-family: 'Courier New', 'Courier Prime', 'JetBrains Mono', monospace;
   background: var(--color-bg-primary);
   color: var(--color-text-primary);
   transition: all 0.2s ease;
+  font-weight: 700;
 }
 
 .form-group input::placeholder,
 .form-group textarea::placeholder,
 .form-group select::placeholder {
-  color: var(--color-text-light);
+  color: #999;
 }
 
 .form-group input:focus,
 .form-group textarea:focus,
 .form-group select:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #1e5ba8;
 }
 
 .form-group textarea {
